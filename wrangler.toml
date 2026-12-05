@@ -1,3 +1,7 @@
 name = "spaceport-dsc"
-pages_build_output_dir = "public"
+main = "worker.js"
 compatibility_date = "2026-12-05"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
