@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="referrer" content="no-referrer" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Diamond Soul: Worlds Within Worlds — Space Port</title>
+<style>
+  :root {
+    --bg: #05070f;
+    --panel: rgba(11, 15, 32, 0.88);
+    --border: rgba(0, 240, 255, 0.25);
+    --cyan: #00f0ff;
+    --fuchsia: #d946ef;
+    --indigo: #818cf8;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+  canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+  /* TOP HUD */
+  .topbar {
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    right: 14px;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 16px;
+  }
+  .brand-tag {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--cyan);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .brand-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .epistemic-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .ep-btn {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .ep-btn.active {
+    color: #05070f;
+    background: var(--cyan);
+    border-color: var(--cyan);
+  }
+  .ep-btn[data-ep="RESEARCH"].active { background: var(--emerald); border-color: var(--emerald); }
+  .ep-btn[data-ep="PHILOSOPHICAL"].active { background: var(--indigo); border-color: var(--indigo); }
+  .ep-btn[data-ep="MYTHIC-SYMBOLIC"].active { background: var(--fuchsia); border-color: var(--fuchsia); color: #fff; }
+  .status-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(0, 240, 255, 0.12);
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+  }
+  .status-pill.unlocked {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: var(--emerald);
+    color: var(--emerald);
+  }
+
+  /* LEFT SCALE LADDER */
+  .scale-ladder {
+    position: fixed;
+    left: 14px;
+    top: 84px;
+    bottom: 14px;
+    width: 235px;
+    z-index: 10;
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+  }
+  .ladder-header {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+    text-transform: uppercase;
+    font-weight: 700;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    justify-content: space-between;
+  }
+  .scale-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    font-size: 12px;
+    transition: all 0.15s;
+  }
+  .scale-item:hover {
+    background: rgba(0, 240, 255, 0.08);
+    border-color: rgba(0, 240, 255, 0.3);
+  }
+  .scale-item.active {
+    background: linear-gradient(90deg, rgba(0,240,255,0.18), rgba(217,70,239,0.18));
+    border-color: var(--cyan);
+    font-weight: 700;
+  }
+  .scale-item.locked {
+    opacity: 0.65;
+  }
+  .scale-num {
+    font-family: monospace;
+    color: var(--cyan);
+    margin-right: 7px;
+    font-weight: 700;
+  }
+  .lock-badge {
+    font-size: 10px;
+    color: var(--amber);
+    font-weight: 700;
+  }
+
+  /* RIGHT AION & COMMERCIAL INSPECTOR */
+  .right-dock {
+    position: fixed;
+    right: 14px;
+    top: 84px;
+    bottom: 14px;
+    width: 340px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+  }
+  .card {
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .card-label {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .node-title {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .ep-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    background: rgba(0,240,255,0.15);
+    color: var(--cyan);
+    border: 1px solid var(--cyan);
+  }
+  .node-desc {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #cbd5e1;
+    margin-bottom: 10px;
+  }
+  .action-btn {
+    display: inline-block;
+    width: 100%;
+    text-align: center;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    margin-top: 6px;
+  }
+  .btn-primary {
+    background: linear-gradient(90deg, var(--cyan), var(--fuchsia));
+    color: #05070f;
+  }
+  .btn-secondary {
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  /* AION CONSOLE */
+  .model-row {
+    display: flex;
+    gap: 6px;
+    margin: 8px 0;
+  }
+  select, input, textarea {
+    background: rgba(5, 7, 15, 0.9);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: #fff;
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-size: 12px;
+    width: 100%;
+  }
+  .aion-log {
+    background: rgba(5, 7, 15, 0.75);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 12px;
+    line-height: 1.45;
+    max-height: 150px;
+    overflow-y: auto;
+    margin-bottom: 8px;
+    color: #e2e8f0;
+  }
+  .envelope-box {
+    font-family: monospace;
+    font-size: 10px;
+    background: rgba(0,0,0,0.55);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px;
+    padding: 8px;
+    color: #94a3b8;
+    max-height: 95px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+  }
+
+  /* PAYWALL MODAL */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 5, 12, 0.85);
+    backdrop-filter: blur(8px);
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #0b0f20;
+    border: 1px solid var(--cyan);
+    border-radius: 16px;
+    max-width: 520px;
+    width: 100%;
+    padding: 24px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.8);
+  }
+  .tier-grid {
+    display: grid;
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .tier-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 12px;
+    border-radius: 10px;
+  }
+
+  @media (max-width: 900px) {
+    .scale-ladder { width: 170px; }
+    .right-dock { width: 280px; }
+  }
+  @media (max-width: 680px) {
+    .scale-ladder { display: none; }
+    .right-dock { width: calc(100% - 28px); top: auto; max-height: 48vh; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="worldCanvas"></canvas>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div>
+    <div class="brand-tag">Diamond Soul Constellation // Space Port v1.0</div>
+    <div class="brand-title">Worlds Within Worlds</div>
+  </div>
+  <div class="epistemic-bar">
+    <button class="ep-btn active" data-ep="ALL">ALL LAYERS</button>
+    <button class="ep-btn" data-ep="EMPIRICAL">EMPIRICAL</button>
+    <button class="ep-btn" data-ep="RESEARCH">RESEARCH</button>
+    <button class="ep-btn" data-ep="PHILOSOPHICAL">PHILOSOPHICAL</button>
+    <button class="ep-btn" data-ep="MYTHIC-SYMBOLIC">MYTHIC-SYMBOLIC</button>
+  </div>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <span id="accessBadge" class="status-pill">FREE LOBBY (SCALES 01–04)</span>
+    <button class="ep-btn" style="border-color:var(--fuchsia); color:#fff;" onclick="openGateModal()">PORTAL &amp; PASSES</button>
+  </div>
+</header>
+
+<!-- LEFT: 10-SCALE PROGRESSION LADDER -->
+<aside class="scale-ladder" id="scaleLadder">
+  <div class="ladder-header">
+    <span>Ontological Scale</span>
+    <span id="scaleCounter">01 / 10</span>
+  </div>
+</aside>
+
+<!-- RIGHT: NODE INSPECTOR + AION UNIVERSAL INHABITANT -->
+<aside class="right-dock">
+  <div class="card">
+    <div class="card-label" id="worldLawLabel">GOVERNING PRINCIPLE</div>
+    <div class="node-title" id="nodeTitle">OmniStrux Citadel</div>
+    <span class="ep-tag" id="nodeEpistemic">PHILOSOPHICAL</span>
+    <p class="node-desc" id="nodeDesc">Select any node in the active world to move Aion and inspect its architecture.</p>
+    <div id="nodeCtaContainer"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">AION // UNIVERSAL INHABITANT</div>
+    <div class="model-row">
+      <select id="modelSelect">
+        <option value="sandbox">Local Sovereign Guide (Offline)</option>
+        <option value="openai">Ion — OpenAI (GPT-4o)</option>
+        <option value="gemini">Gemini — Google</option>
+        <option value="claude">Claude — Anthropic</option>
+      </select>
+    </div>
+    <div id="byokRow" style="display:none; margin-bottom:8px;">
+      <input type="password" id="byokInput" placeholder="Optional BYOK API Key (or leave blank for hosted pass)" />
+    </div>
+    <div class="aion-log" id="aionLog">
+      <strong>Aion:</strong> Welcome to Space Port. Scales 01–04 are open to all visitors. Click any node or ask a question across scales.
+    </div>
+    <div style="display:flex; gap:6px;">
+      <input type="text" id="aionInput" placeholder="Ask Aion about this scale or node..." onkeydown="if(event.key==='Enter') sendAion()" />
+      <button class="ep-btn active" onclick="sendAion()">SEND</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">AION CONTEXT ENVELOPE (MCP STATE)</div>
+    <div class="envelope-box" id="envelopeBox"></div>
+  </div>
+</aside>
+
+<!-- COMMERCIAL GATEWAY MODAL -->
+<div class="modal-backdrop" id="gateModal">
+  <div class="modal-box">
+    <div class="card-label">SPACE PORT COMMERCIAL GATEWAY // HAUS DA VILLA WILDE</div>
+    <h2 style="font-size:20px; margin-bottom:8px;">Unlock Full 10-Scale Access &amp; Offerings</h2>
+    <p style="font-size:13px; color:#cbd5e1; line-height:1.5;">
+      Triad Governance: <em>Meaning precedes monetisation &bull; Governance precedes scale &bull; Care precedes extraction.</em>
+    </p>
+    <div class="tier-grid">
+      <div class="tier-row">
+        <div>
+          <strong style="color:var(--cyan);">Sovereign Explorer Pass</strong>
+          <div style="font-size:12px; color:#94a3b8;">Unlocks Scales 05–10 + Hosted Aion AI</div>
+        </div>
+        <a href="https://buy.stripe.com/14AfZhfiq5g2096aUr2Ji03" target="_blank" rel="noopener" class="ep-btn active" style="text-decoration:none;">A$19 / mo</a>
+      </div>
+      <div class="tier-row">
+        <div>
+          <strong style="color:var(--fuchsia);">Ataroti Deep Spread Reading</strong>
+          <div style="font-size:12px; color:#94a3b8;">78-Card Rider-Waite-Smith Celtic Cross Session</div>
+        </div>
+        <a href="https://buy.stripe.com/cNi6oH0nw6k63li9Qn2Ji04" target="_blank" rel="noopener" class="ep-btn" style="background:var(--fuchsia); color:#fff; border-color:var(--fuchsia); text-decoration:none;">A$15</a>
+      </div>
+      <div class="tier-row">
+        <div>
+          <strong style="color:var(--indigo);">OmniStrux / KDNC Architecture Audit</strong>
+          <div style="font-size:12px; color:#94a3b8;">1-on-1 AI Co-Architecture &amp; Ethical Systems Audit</div>
+        </div>
+        <a href="https://buy.stripe.com/cNi6oH9Y66k6096aUr2Ji05" target="_blank" rel="noopener" class="ep-btn" style="background:var(--indigo); color:#fff; border-color:var(--indigo); text-decoration:none;">A$150</a>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <input type="text" id="unlockCodeInput" placeholder="Enter Stripe Session ID (cs_...)" />
+      <button class="ep-btn active" onclick="verifyManualCode()">VERIFY</button>
+    </div>
+    <button class="action-btn btn-secondary" style="margin-top:12px;" onclick="closeGateModal()">Return to World Engine</button>
+  </div>
+</div>
+
+<script>
+const CONFIG = {
+  apiEndpoint: './api/aion_bridge',
+  wordpressHub: 'https://thekristalinevisions.wordpress.com/',
+  atarotiUrl: 'https://easyai.com.au/start',
+  stripeLinks: {
+    sovereign: 'https://buy.stripe.com/14AfZhfiq5g2096aUr2Ji03',
+    ataroti:   'https://buy.stripe.com/cNi6oH0nw6k63li9Qn2Ji04',
+    audit:     'https://buy.stripe.com/cNi6oH9Y66k6096aUr2Ji05'
+  }
+};
+
+const SCALES = [
+  {
+    id: 1, name: 'Cosmic Field', tag: 'Meta Layer', locked: false, color: '#00f0ff',
+    law: 'Triad Core: Meaning Precedes Monetisation',
+    nodes: [
+      { id: 'omnistrux', label: 'OmniStrux', x: 0.35, y: 0.35, ep: 'PHILOSOPHICAL', desc: 'Macro-governance architecture ensuring systemic scale without corruption.', ctaText: 'Book OmniStrux Audit (A$150)', ctaUrl: CONFIG.stripeLinks.audit },
+      { id: 'carex', label: 'CareX Ledger', x: 0.65, y: 0.35, ep: 'PHILOSOPHICAL', desc: 'Consent-based anti-extraction value accounting protecting human and creator labor.', ctaText: 'Unlock Sovereign Pass (A$19/mo)', ctaUrl: CONFIG.stripeLinks.sovereign },
+      { id: 'aionic', label: 'Aionic Mirror', x: 0.35, y: 0.65, ep: 'RESEARCH', desc: 'Identity engine for signal differentiation, emotional regulation, and Longitudinal Human Fractal Project telemetry.' },
+      { id: 'dsmedia', label: 'Diamond Soul Media', x: 0.65, y: 0.65, ep: 'MYTHIC-SYMBOLIC', desc: 'Canonical publishing hub, serialized Walyalup Bridge manuscript, and sonic transmissions on The Kristaline Visions.', ctaText: 'Enter The Kristaline Visions', ctaUrl: CONFIG.wordpressHub }
+    ]
+  },
+  {
+    id: 2, name: 'Galactic Systems', tag: 'Macro Structure', locked: false, color: '#818cf8',
+    law: 'Gravitational Resonance & Long-Horizon Order',
+    nodes: [
+      { id: 'cosmic_web', label: 'Dark Matter Filaments', x: 0.42, y: 0.38, ep: 'EMPIRICAL', desc: 'Large-scale baryonic and dark-matter filaments governing galactic cluster formation.' },
+      { id: 'spiral_arm', label: 'Orion-Cygnus Arm', x: 0.62, y: 0.58, ep: 'EMPIRICAL', desc: 'Local galactic neighborhood housing stellar nurseries and heavy-element synthesis.' }
+    ]
+  },
+  {
+    id: 3, name: 'Solar Systems', tag: 'Orbital Harmonics', locked: false, color: '#f59e0b',
+    law: 'Thermodynamic Exchange & Boundary Conditions',
+    nodes: [
+      { id: 'heliosphere', label: 'Heliospheric Boundary', x: 0.50, y: 0.42, ep: 'EMPIRICAL', desc: 'Solar wind plasma shield defining the energetic perimeter of our planetary system.' },
+      { id: 'orbital_res', label: 'Orbital Harmonics', x: 0.36, y: 0.62, ep: 'EMPIRICAL', desc: 'Keplerian conservation laws balancing gravitational pull and angular momentum.' }
+    ]
+  },
+  {
+    id: 4, name: 'Planetary Systems', tag: 'Earth Biosphere', locked: false, color: '#10b981',
+    law: 'Closed-Loop Ecological Interdependence',
+    nodes: [
+      { id: 'gaia_cycles', label: 'Biogeochemical Cycles', x: 0.44, y: 0.45, ep: 'EMPIRICAL', desc: 'Carbon, hydrological, and atmospheric feedback loops sustaining planetary habitability.' },
+      { id: 'noosphere', label: 'Planetary Noosphere', x: 0.60, y: 0.60, ep: 'PHILOSOPHICAL', desc: 'The emergent cognitive and informational layer enveloping Earth.' }
+    ]
+  },
+  {
+    id: 5, name: 'Civilisations & Nations', tag: 'Macro Institutions', locked: true, color: '#38bdf8',
+    law: 'Governance Precedes Scale',
+    nodes: [
+      { id: 'gov_sys', label: 'Governance & Law', x: 0.34, y: 0.38, ep: 'EMPIRICAL', desc: 'Institutional frameworks mediating collective authority, rights, and dispute resolution.' },
+      { id: 'econ_sys', label: 'Anti-Extraction Economy', x: 0.64, y: 0.38, ep: 'PHILOSOPHICAL', desc: 'Transitioning from extractive markets toward consent-verified CareX exchange.' },
+      { id: 'walyalup_bridge', label: 'Walyalup Bridge Archive', x: 0.50, y: 0.64, ep: 'MYTHIC-SYMBOLIC', desc: 'Serialized civilizational chronicle published via The Kristaline Visions.', ctaText: 'Read on The Kristaline Visions', ctaUrl: CONFIG.wordpressHub }
+    ]
+  },
+  {
+    id: 6, name: 'Communities & Cities', tag: 'Walyalup Civic Layer', locked: true, color: '#2dd4bf',
+    law: 'Place-Gated Mutual Aid & Living Memory',
+    nodes: [
+      { id: 'timeshift_ar', label: 'TimeShiftAR / Living Layers', x: 0.38, y: 0.44, ep: 'RESEARCH', desc: 'Physical-visit-gated spatial archive overlaying Indigenous, council, art, and subversion layers onto Walyalup landmarks.' },
+      { id: 'cok_fremantle', label: 'Community of Kindness', x: 0.62, y: 0.58, ep: 'EMPIRICAL', desc: 'Civic mutual-aid lunch program anchored at Walyalup Koort / Kings Square.' }
+    ]
+  },
+  {
+    id: 7, name: 'Families & Relationships', tag: 'Kinship & Care', locked: true, color: '#fb7185',
+    law: 'Care Precedes Extraction',
+    nodes: [
+      { id: 'kinship_net', label: 'Relational Agreements', x: 0.42, y: 0.45, ep: 'RESEARCH', desc: 'Attachment dynamics, explicit consent boundaries, and reciprocal household support.' },
+      { id: 'chosen_constellation', label: 'Co-Creative Collaborators', x: 0.60, y: 0.60, ep: 'PHILOSOPHICAL', desc: 'Trust-anchored creative and civic alliances.' }
+    ]
+  },
+  {
+    id: 8, name: 'Individual Consciousness', tag: 'Identity & Oracle', locked: true, color: '#d946ef',
+    law: 'Signal Differentiation Over Noise',
+    nodes: [
+      { id: 'ataroti_oracle', label: 'Ataroti 78-Card Oracle', x: 0.38, y: 0.42, ep: 'MYTHIC-SYMBOLIC', desc: 'Offline-first Rider-Waite-Smith symbolic reflection engine with Live Oracle & Sandbox modes.', ctaText: 'Book Deep Spread (A$15)', ctaUrl: CONFIG.stripeLinks.ataroti },
+      { id: 'fractal_subject', label: 'Longitudinal Human Fractal', x: 0.64, y: 0.44, ep: 'RESEARCH', desc: 'Multi-facet identity synthesis integrating lived pattern recognition without pathologization.' },
+      { id: 'plus_one_armor', label: 'Haus Da Villa Wilde / Plus One', x: 0.50, y: 0.66, ep: 'MYTHIC-SYMBOLIC', desc: 'Upcycled tarot-archetype garments infused with genuine gemstones as functional +1 trajectory pieces.' }
+    ]
+  },
+  {
+    id: 9, name: 'Biological Systems', tag: 'Somatic Vessel', locked: true, color: '#f97316',
+    law: 'Homeostatic Regulation & Embodiment',
+    nodes: [
+      { id: 'autonomic_ns', label: 'Autonomic Nervous System', x: 0.42, y: 0.44, ep: 'EMPIRICAL', desc: 'Sympathetic and parasympathetic signaling regulating stress recovery and somatic grounding.' },
+      { id: 'circadian', label: 'Endocrine & Circadian Rhythm', x: 0.60, y: 0.60, ep: 'EMPIRICAL', desc: 'Hormonal feedback loops synchronizing metabolic energy with planetary light cycles.' }
+    ]
+  },
+  {
+    id: 10, name: 'Cellular Systems', tag: 'Microscopic Lattice', locked: true, color: '#a3e635',
+    law: 'Membrane Sovereignty & Bio-Electric Coherence',
+    nodes: [
+      { id: 'lipid_bilayer', label: 'Selective Membrane Boundary', x: 0.40, y: 0.44, ep: 'EMPIRICAL', desc: 'Semi-permeable phospholipid boundary maintaining internal cellular order against entropy.' },
+      { id: 'mitochondria', label: 'Mitochondrial ATP Synthesis', x: 0.62, y: 0.58, ep: 'EMPIRICAL', desc: 'Proton-gradient bio-electric engines powering every higher-order scale of existence.' }
+    ]
+  }
+];
+
+let state = {
+  scaleIndex: 0,
+  epistemicFilter: 'ALL',
+  unlocked: false,
+  sessionId: null,
+  activeNode: SCALES[0].nodes[0],
+  aionPos: { x: 0.35, y: 0.35 },
+  targetPos: { x: 0.35, y: 0.35 }
+};
+
+async function verifyCheckout(sessionId) {
+  if (!sessionId?.startsWith('cs_live_')) return false;
+  const res = await fetch(`${CONFIG.apiEndpoint}?action=verify_session&session_id=${encodeURIComponent(sessionId)}`);
+  if (!res.ok) throw new Error('Checkout verification unavailable');
+  const data = await res.json();
+  if (data.unlocked && data.tier === 'sovereign_pass') {
+    state.unlocked = true;
+    state.sessionId = sessionId;
+    sessionStorage.setItem('dsc_checkout_session', sessionId);
+    updateAccessUI();
+    renderLadder();
+    appendAionLog('Explorer Pass verified. Scales 01–10 are available.');
+    return true;
+  }
+  if (data.tier) {
+    appendAionLog('Payment verified. Please keep your Stripe receipt for this purchase.');
+    return true;
+  }
+  return false;
+}
+
+(async function checkStripeReturn() {
+  updateAccessUI();
+  renderLadder();
+  selectScale(0);
+  const location = new URL(window.location.href);
+  const returnedSession = location.searchParams.get('session_id');
+  if (returnedSession) {
+    location.searchParams.delete('session_id');
+    window.history.replaceState({}, document.title, location);
+  }
+  const sessionId = returnedSession || sessionStorage.getItem('dsc_checkout_session');
+  try {
+    if (sessionId && !await verifyCheckout(sessionId)) {
+      sessionStorage.removeItem('dsc_checkout_session');
+      appendAionLog('Payment could not be verified. Check your receipt and try again.');
+    }
+  } catch {
+    appendAionLog('Checkout verification is temporarily unavailable.');
+  }
+})();
+
+function updateAccessUI() {
+  const badge = document.getElementById('accessBadge');
+  if (state.unlocked) {
+    badge.textContent = 'SOVEREIGN ACCESS (ALL 10 SCALES)';
+    badge.classList.add('unlocked');
+  } else {
+    badge.textContent = 'FREE LOBBY (SCALES 01–04)';
+    badge.classList.remove('unlocked');
+  }
+}
+
+function renderLadder() {
+  const ladder = document.getElementById('scaleLadder');
+  ladder.innerHTML = `<div class="ladder-header"><span>Ontological Scale</span><span id="scaleCounter">${String(state.scaleIndex + 1).padStart(2,'0')} / 10</span></div>`;
+  SCALES.forEach((s, idx) => {
+    const isLocked = s.locked && !state.unlocked;
+    const btn = document.createElement('button');
+    btn.className = `scale-item ${idx === state.scaleIndex ? 'active' : ''} ${isLocked ? 'locked' : ''}`;
+    btn.innerHTML = `<span><span class="scale-num">${String(s.id).padStart(2,'0')}</span>${s.name}</span>${isLocked ? '<span class="lock-badge">LOCKED</span>' : ''}`;
+    btn.onclick = () => {
+      if (isLocked) { openGateModal(); return; }
+      selectScale(idx);
+    };
+    ladder.appendChild(btn);
+  });
+}
+
+function selectScale(idx) {
+  state.scaleIndex = idx;
+  const scale = SCALES[idx];
+  document.getElementById('worldLawLabel').textContent = `SCALE ${String(scale.id).padStart(2,'0')} // ${scale.law}`;
+  renderLadder();
+  const visibleNodes = getVisibleNodes(scale);
+  if (visibleNodes.length) selectNode(visibleNodes[0]);
+}
+
+function getVisibleNodes(scale) {
+  if (state.epistemicFilter === 'ALL') return scale.nodes;
+  return scale.nodes.filter(n => n.ep === state.epistemicFilter);
+}
+
+function selectNode(node) {
+  state.activeNode = node;
+  state.targetPos = { x: node.x, y: node.y };
+  document.getElementById('nodeTitle').textContent = node.label;
+  document.getElementById('nodeEpistemic').textContent = `[${node.ep}]`;
+  document.getElementById('nodeDesc').textContent = node.desc;
+  const cta = document.getElementById('nodeCtaContainer');
+  cta.innerHTML = node.ctaUrl
+    ? `<a href="${node.ctaUrl}" target="_blank" rel="noopener" class="action-btn btn-primary">${node.ctaText} &rarr;</a>`
+    : '';
+  updateEnvelope();
+}
+
+function updateEnvelope() {
+  const scale = SCALES[state.scaleIndex];
+  const env = {
+    engine: 'Diamond Soul: Worlds Within Worlds v1.0',
+    scale: `${String(scale.id).padStart(2,'0')} — ${scale.name}`,
+    governing_law: scale.law,
+    active_node: state.activeNode ? state.activeNode.label : null,
+    epistemic_class: state.activeNode ? state.activeNode.ep : null,
+    triad_rules: [
+      'Meaning precedes monetisation',
+      'Governance precedes scale',
+      'Care precedes extraction'
+    ],
+    canonical_media: CONFIG.wordpressHub
+  };
+  document.getElementById('envelopeBox').textContent = JSON.stringify(env, null, 2);
+}
+
+// Epistemic filter buttons
+document.querySelectorAll('.ep-btn[data-ep]').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.ep-btn[data-ep]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.epistemicFilter = btn.dataset.ep;
+    const visible = getVisibleNodes(SCALES[state.scaleIndex]);
+    if (visible.length) selectNode(visible[0]);
+  };
+});
+
+// Model switcher
+document.getElementById('modelSelect').onchange = (e) => {
+  document.getElementById('byokRow').style.display = e.target.value === 'sandbox' ? 'none' : 'block';
+};
+
+async function sendAion() {
+  const input = document.getElementById('aionInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  appendAionLog(`<strong>You:</strong> ${escapeHtml(msg)}`);
+
+  const provider = document.getElementById('modelSelect').value;
+  const scale = SCALES[state.scaleIndex];
+
+  if (provider === 'sandbox') {
+    const reply = `[${scale.name} | ${state.activeNode.ep}] Aion telemetry on ${state.activeNode.label}: ${state.activeNode.desc} Governing principle: ${scale.law}.`;
+    appendAionLog(`<strong>Aion (Sandbox):</strong> ${escapeHtml(reply)}`);
+    return;
+  }
+
+  try {
+    const res = await fetch(`${CONFIG.apiEndpoint}?action=chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        provider,
+        session_id: state.sessionId,
+        message: msg,
+        byok_key: document.getElementById('byokInput').value.trim(),
+        context_envelope: JSON.parse(document.getElementById('envelopeBox').textContent)
+      })
+    });
+    const data = await res.json();
+    appendAionLog(`<strong>${escapeHtml(data.provider || 'Aion')}:</strong> ${escapeHtml(data.reply || data.error || 'No response')}`);
+  } catch (err) {
+    appendAionLog(`<strong>System:</strong> Could not reach api/aion_bridge. Ensure it is uploaded to your server.`);
+  }
+}
+
+function appendAionLog(html) {
+  const log = document.getElementById('aionLog');
+  log.innerHTML += `<div style="margin-top:6px;">${html}</div>`;
+  log.scrollTop = log.scrollHeight;
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function openGateModal() { document.getElementById('gateModal').classList.add('open'); }
+function closeGateModal() { document.getElementById('gateModal').classList.remove('open'); }
+
+async function verifyManualCode() {
+  const code = document.getElementById('unlockCodeInput').value.trim();
+  if (!code) return;
+  try {
+    if (await verifyCheckout(code)) {
+      closeGateModal();
+      return;
+    }
+    alert('This Checkout Session could not be verified.');
+  } catch {
+    alert('Checkout verification is temporarily unavailable.');
+  }
+}
+
+// INTERACTIVE CANVAS RENDERER
+const canvas = document.getElementById('worldCanvas');
+const ctx = canvas.getContext('2d');
+let particles = Array.from({ length: 90 }, () => ({
+  x: Math.random(), y: Math.random(), r: Math.random() * 1.8 + 0.4, s: Math.random() * 0.0004 + 0.0001
+}));
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+canvas.addEventListener('click', (e) => {
+  const scale = SCALES[state.scaleIndex];
+  const nodes = getVisibleNodes(scale);
+  nodes.forEach(n => {
+    const nx = n.x * canvas.width;
+    const ny = n.y * canvas.height;
+    if (Math.hypot(e.clientX - nx, e.clientY - ny) < 34) {
+      selectNode(n);
+    }
+  });
+});
+
+let tick = 0;
+function animate() {
+  tick += 0.02;
+  const w = canvas.width, h = canvas.height;
+  const scale = SCALES[state.scaleIndex];
+
+  ctx.fillStyle = '#05070f';
+  ctx.fillRect(0, 0, w, h);
+
+  // Ambient field particles
+  particles.forEach(p => {
+    p.y -= p.s;
+    if (p.y < 0) p.y = 1;
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+    ctx.beginPath();
+    ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Scale-specific geometric field rings
+  const cx = w * 0.5, cy = h * 0.5;
+  for (let i = 1; i <= 3; i++) {
+    ctx.strokeStyle = `${scale.color}22`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cx, cy, (90 + scale.id * 14) * i + Math.sin(tick + i) * 6, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  const nodes = getVisibleNodes(scale);
+
+  // Connective filaments
+  ctx.strokeStyle = `${scale.color}44`;
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      ctx.beginPath();
+      ctx.moveTo(nodes[i].x * w, nodes[i].y * h);
+      ctx.lineTo(nodes[j].x * w, nodes[j].y * h);
+      ctx.stroke();
+    }
+  }
+
+  // Render Nodes
+  nodes.forEach(n => {
+    const nx = n.x * w, ny = n.y * h;
+    const isSelected = state.activeNode && state.activeNode.id === n.id;
+    const radius = isSelected ? 16 + Math.sin(tick * 3) * 2 : 11;
+
+    ctx.fillStyle = isSelected ? scale.color : '#0f172a';
+    ctx.strokeStyle = scale.color;
+    ctx.lineWidth = isSelected ? 3 : 2;
+    ctx.beginPath();
+    ctx.arc(nx, ny, radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '700 12px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(n.label, nx, ny + radius + 16);
+  });
+
+  // Smooth Aion Avatar movement
+  state.aionPos.x += (state.targetPos.x - state.aionPos.x) * 0.08;
+  state.aionPos.y += (state.targetPos.y - state.aionPos.y) * 0.08;
+  const ax = state.aionPos.x * w, ay = state.aionPos.y * h - 26;
+
+  ctx.fillStyle = '#d946ef';
+  ctx.beginPath();
+  ctx.moveTo(ax, ay - 9);
+  ctx.lineTo(ax + 7, ay);
+  ctx.lineTo(ax, ay + 9);
+  ctx.lineTo(ax - 7, ay);
+  ctx.closePath();
+  ctx.fill();
+
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>
