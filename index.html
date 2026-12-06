@@ -7,11 +7,11 @@
 <title>Diamond Soul: Worlds Within Worlds — Space Port</title>
 <style>
   :root {
-    --bg: #05070f;
-    --panel: rgba(11, 15, 32, 0.88);
-    --border: rgba(0, 240, 255, 0.25);
-    --cyan: #00f0ff;
-    --fuchsia: #d946ef;
+    --bg: #10181d;
+    --panel: rgba(18, 27, 31, 0.96);
+    --border: rgba(194, 180, 155, 0.25);
+    --cyan: #c8ae86;
+    --fuchsia: #b2988a;
     --indigo: #818cf8;
     --emerald: #10b981;
     --amber: #f59e0b;
@@ -82,7 +82,7 @@
     transition: all 0.15s;
   }
   .ep-btn.active {
-    color: #05070f;
+    color: #10181d;
     background: var(--cyan);
     border-color: var(--cyan);
   }
@@ -236,7 +236,7 @@
   }
   .btn-primary {
     background: linear-gradient(90deg, var(--cyan), var(--fuchsia));
-    color: #05070f;
+    color: #10181d;
   }
   .btn-secondary {
     background: rgba(255,255,255,0.08);
@@ -328,6 +328,43 @@
   @media (max-width: 680px) {
     .scale-ladder { display: none; }
     .right-dock { width: calc(100% - 28px); top: auto; max-height: 48vh; }
+  }
+
+  /* Editorial typography and restrained instrument-panel finishes. */
+  .brand-title, .node-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    letter-spacing: -.025em;
+  }
+  .brand-title { font-size: 26px; line-height: 1.15; }
+  .node-title { font-size: 24px; }
+  .brand-tag, .card-label, .ladder-header { color: #cebea5; font-weight: 500; }
+  .topbar, .scale-ladder, .card, .modal-box { border-radius: 3px; }
+  .card { padding: 16px; }
+  .scale-ladder { gap: 0; }
+  .scale-item {
+    min-height: 42px;
+    background: transparent;
+    border-radius: 0;
+    border-bottom-color: var(--border);
+  }
+  .scale-item:hover, .scale-item.active {
+    background: #293235;
+    border-color: transparent;
+    border-left-color: var(--cyan);
+  }
+  .scale-item.locked { opacity: .85; }
+  .ep-btn, .action-btn, .ep-tag, .tier-row, .status-pill { border-radius: 3px; }
+  .ep-btn.active, .ep-btn[data-ep].active, .btn-primary {
+    background: #d5c3a5;
+    border-color: #d5c3a5;
+    color: #152027;
+  }
+  .status-pill, .ep-tag { background: #222d31; border-color: var(--border); }
+  .ep-btn, .action-btn { font-weight: 600; }
+  :focus-visible { outline: 2px solid #edd8b2; outline-offset: 2px; }
+  @media (min-width: 681px) and (max-width: 1100px) {
+    .scale-ladder, .right-dock { top: 126px; }
   }
 </style>
 </head>
@@ -453,7 +490,7 @@ const CONFIG = {
 
 const SCALES = [
   {
-    id: 1, name: 'Cosmic Field', tag: 'Meta Layer', locked: false, color: '#00f0ff',
+    id: 1, name: 'Cosmic Field', tag: 'Meta Layer', locked: false, color: '#c8ae86',
     law: 'Triad Core: Meaning Precedes Monetisation',
     nodes: [
       { id: 'omnistrux', label: 'OmniStrux', x: 0.35, y: 0.35, ep: 'PHILOSOPHICAL', desc: 'Macro-governance architecture ensuring systemic scale without corruption.', ctaText: 'Book OmniStrux Audit (A$150)', ctaUrl: CONFIG.stripeLinks.audit },
@@ -512,7 +549,7 @@ const SCALES = [
     ]
   },
   {
-    id: 8, name: 'Individual Consciousness', tag: 'Identity & Oracle', locked: true, color: '#d946ef',
+    id: 8, name: 'Individual Consciousness', tag: 'Identity & Oracle', locked: true, color: '#b2988a',
     law: 'Signal Differentiation Over Noise',
     nodes: [
       { id: 'ataroti_oracle', label: 'Ataroti 78-Card Oracle', x: 0.38, y: 0.42, ep: 'MYTHIC-SYMBOLIC', desc: 'Offline-first Rider-Waite-Smith symbolic reflection engine with Live Oracle & Sandbox modes.', ctaText: 'Book Deep Spread (A$15)', ctaUrl: CONFIG.stripeLinks.ataroti },
@@ -772,7 +809,11 @@ function animate() {
   const w = canvas.width, h = canvas.height;
   const scale = SCALES[state.scaleIndex];
 
-  ctx.fillStyle = '#05070f';
+  const sky = ctx.createRadialGradient(w * .48, h * .46, 0, w * .48, h * .46, Math.max(w, h) * .65);
+  sky.addColorStop(0, '#26383d');
+  sky.addColorStop(.6, '#142127');
+  sky.addColorStop(1, '#0b1216');
+  ctx.fillStyle = sky;
   ctx.fillRect(0, 0, w, h);
 
   // Ambient field particles
@@ -791,15 +832,16 @@ function animate() {
     ctx.strokeStyle = `${scale.color}22`;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.arc(cx, cy, (90 + scale.id * 14) * i + Math.sin(tick + i) * 6, 0, Math.PI * 2);
+    const orbit = (90 + scale.id * 14) * i;
+    ctx.ellipse(cx, cy, orbit, orbit * .72, -.32, 0, Math.PI * 2);
     ctx.stroke();
   }
 
   const nodes = getVisibleNodes(scale);
 
   // Connective filaments
-  ctx.strokeStyle = `${scale.color}44`;
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(200, 183, 152, .32)';
+  ctx.lineWidth = 1;
   for (let i = 0; i < nodes.length; i++) {
     for (let j = i + 1; j < nodes.length; j++) {
       ctx.beginPath();
@@ -813,18 +855,18 @@ function animate() {
   nodes.forEach(n => {
     const nx = n.x * w, ny = n.y * h;
     const isSelected = state.activeNode && state.activeNode.id === n.id;
-    const radius = isSelected ? 16 + Math.sin(tick * 3) * 2 : 11;
+    const radius = isSelected ? 11 : 7;
 
-    ctx.fillStyle = isSelected ? scale.color : '#0f172a';
-    ctx.strokeStyle = scale.color;
-    ctx.lineWidth = isSelected ? 3 : 2;
+    ctx.fillStyle = isSelected ? '#e1cfad' : '#26363a';
+    ctx.strokeStyle = '#b5a995';
+    ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.arc(nx, ny, radius, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = '#f8fafc';
-    ctx.font = '700 12px system-ui, sans-serif';
+    ctx.font = '15px Georgia, serif';
     ctx.textAlign = 'center';
     ctx.fillText(n.label, nx, ny + radius + 16);
   });
@@ -834,7 +876,7 @@ function animate() {
   state.aionPos.y += (state.targetPos.y - state.aionPos.y) * 0.08;
   const ax = state.aionPos.x * w, ay = state.aionPos.y * h - 26;
 
-  ctx.fillStyle = '#d946ef';
+  ctx.fillStyle = '#b2988a';
   ctx.beginPath();
   ctx.moveTo(ax, ay - 9);
   ctx.lineTo(ax + 7, ay);
