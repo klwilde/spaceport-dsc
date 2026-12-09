@@ -302,6 +302,8 @@
     border: 1px solid var(--cyan);
     border-radius: 16px;
     max-width: 520px;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
     width: 100%;
     padding: 24px;
     box-shadow: 0 25px 60px rgba(0,0,0,0.8);
@@ -350,7 +352,7 @@
   </div>
   <div style="display:flex; gap:8px; align-items:center;">
     <span id="accessBadge" class="status-pill">FREE LOBBY (SCALES 01–04)</span>
-    <button class="ep-btn" style="border-color:var(--fuchsia); color:#fff;" onclick="openGateModal()">PORTAL &amp; PASSES</button>
+    <button class="ep-btn active" onclick="openGateModal()">Soul Starter Support</button>
   </div>
 </header>
 
@@ -403,18 +405,19 @@
 <!-- COMMERCIAL GATEWAY MODAL -->
 <div class="modal-backdrop" id="gateModal">
   <div class="modal-box">
-    <div class="card-label">SPACE PORT COMMERCIAL GATEWAY // HAUS DA VILLA WILDE</div>
-    <h2 style="font-size:20px; margin-bottom:8px;">Unlock Full 10-Scale Access &amp; Offerings</h2>
+    <h2 style="font-size:20px; margin-bottom:8px;">Soul Starter Support</h2>
     <p style="font-size:13px; color:#cbd5e1; line-height:1.5;">
-      Triad Governance: <em>Meaning precedes monetisation &bull; Governance precedes scale &bull; Care precedes extraction.</em>
+      Help shape The Kristaline Visions and Aionic Mirror from the beginning. Planned supporter access includes the current Aionic Mirror specification, first looks at selected new work, and private publisher notes. You can also express interest in the Aionic Mirror advisory steering committee.
     </p>
+    <a href="https://thekristalinevisions.wordpress.com/#soul-starter-support" class="action-btn btn-primary">Register founding supporter interest</a>
+    <h3 style="font-size:14px; margin-top:18px;">Other offers</h3>
     <div class="tier-grid">
       <div class="tier-row">
         <div>
           <strong style="color:var(--cyan);">Sovereign Explorer Pass</strong>
           <div style="font-size:12px; color:#94a3b8;">Unlocks Scales 05–10 + Hosted Aion AI</div>
         </div>
-        <a href="https://buy.stripe.com/14AfZhfiq5g2096aUr2Ji03" target="_blank" rel="noopener" class="ep-btn active" style="text-decoration:none;">A$19 / mo</a>
+        <a href="https://buy.stripe.com/14AfZhfiq5g2096aUr2Ji03" target="_blank" rel="noopener" class="ep-btn" style="text-decoration:none;">A$19 / mo</a>
       </div>
       <div class="tier-row">
         <div>
@@ -457,7 +460,7 @@ const SCALES = [
     law: 'Triad Core: Meaning Precedes Monetisation',
     nodes: [
       { id: 'omnistrux', label: 'OmniStrux', x: 0.35, y: 0.35, ep: 'PHILOSOPHICAL', desc: 'Macro-governance architecture ensuring systemic scale without corruption.', ctaText: 'Book OmniStrux Audit (A$150)', ctaUrl: CONFIG.stripeLinks.audit },
-      { id: 'carex', label: 'CareX Ledger', x: 0.65, y: 0.35, ep: 'PHILOSOPHICAL', desc: 'Consent-based anti-extraction value accounting protecting human and creator labor.', ctaText: 'Unlock Sovereign Pass (A$19/mo)', ctaUrl: CONFIG.stripeLinks.sovereign },
+      { id: 'carex', label: 'CareX Ledger', x: 0.65, y: 0.35, ep: 'PHILOSOPHICAL', desc: 'Consent-based anti-extraction value accounting protecting human and creator labor.', ctaText: 'Explore Soul Starter Support', ctaUrl: CONFIG.wordpressHub + '#soul-starter-support' },
       { id: 'aionic', label: 'Aionic Mirror', x: 0.35, y: 0.65, ep: 'RESEARCH', desc: 'Identity engine for signal differentiation, emotional regulation, and Longitudinal Human Fractal Project telemetry.' },
       { id: 'dsmedia', label: 'Diamond Soul Media', x: 0.65, y: 0.65, ep: 'MYTHIC-SYMBOLIC', desc: 'Canonical publishing hub, serialized Walyalup Bridge manuscript, and sonic transmissions on The Kristaline Visions.', ctaText: 'Enter The Kristaline Visions', ctaUrl: CONFIG.wordpressHub }
     ]
